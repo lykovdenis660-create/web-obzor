@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ВЕБ-ОБЗОР — Маленькая газета о большом интернете</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- БАЗОВЫЕ СТИЛИ И ПЕРЕМЕННЫЕ --- */
+        :root {
+            --bg-color: #f4f1e1;
+            --text-main: #1a1a1a;
+            --text-muted: #666;
+            --accent-red: #a33327;
+            --accent-green: #d1e08b;
+            --dark-bg: #222222;
+            --border-color: #1a1a1a;
+            --font-serif: 'PT Serif', serif;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-color); color: var(--text-main); font-family: var(--font-sans); line-height: 1.5; overflow-x: hidden; }
+        a { color: inherit; text-decoration: none; }
+
+        /* Утилиты для переключения страниц (SPA) */
+        .page-section { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .page-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- ШАПКА --- */
+        .top-bar { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding: 10px 20px; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+        header { padding: 40px 20px 20px; border-bottom: 2px solid var(--border-color); }
+        .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
+        .logo { font-family: var(--font-serif); font-size: 80px; font-weight: 700; letter-spacing: -2px; line-height: 0.8; cursor: pointer; }
+        .logo-box { border: 1px solid var(--accent-red); color: var(--accent-red); padding: 15px 25px; font-family: var(--font-serif); font-size: 22px; text-align: center; line-height: 1.2; }
+        nav { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { cursor: pointer; transition: color 0.2s; }
+        .nav-links a:hover, .nav-links a.active-nav { color: var(--accent-red); }
+        .issue-info { font-family: var(--font-sans); font-size: 12px; text-transform: uppercase; }
+
+        /* --- ГЛАВНАЯ: ГЛАВНЫЙ ЭКРАН --- */
+        .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; padding: 60px 20px; border-bottom: 2px solid var(--border-color); }
+        .hero-text { display: flex; flex-direction: column; justify-content: center; }
+        .issue-label { font-size: 11px; text-transform: uppercase; color: var(--accent-red); margin-bottom: 20px; letter-spacing: 1px; }
+        .hero-title { font-family: var(--font-serif); font-size: 64px; line-height: 1.1; margin-bottom: 20px; font-weight: 400; }
+        .hero-subtitle { font-size: 18px; max-width: 80%; margin-bottom: 40px; font-family: var(--font-serif); }
+        .btn-primary { display: inline-block; background-color: var(--accent-red); color: #fff; padding: 15px 30px; font-family: var(--font-sans); font-weight: 500; text-transform: uppercase; letter-spacing: 1px; font-size: 14px; width: fit-content; border: none; cursor: pointer; transition: opacity 0.2s; }
+        .btn-primary:hover { opacity: 0.8; }
+        .hero-graphic { border: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .graphic-header { border-bottom: 1px solid var(--border-color); padding: 10px 15px; font-family: monospace; font-size: 12px; }
+        .graphic-content { background-color: var(--accent-green); padding: 40px; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; }
+        .graphic-sub { font-size: 11px; text-transform: uppercase; margin-bottom: 20px; letter-spacing: 1px; }
+        .graphic-title { font-family: var(--font-serif); font-size: 52px; font-style: italic; line-height: 1; margin-bottom: 60px; }
+        .graphic-footer { border-top: 1px solid var(--border-color); padding-top: 15px; display: flex; justify-content: space-between; font-size: 11px; text-transform: uppercase; }
+        .graphic-caption { font-size: 12px; padding: 10px 15px; background: #fff; border-top: 1px solid var(--border-color); }
+
+        /* --- БЕГУЩАЯ СТРОКА --- */
+        .ticker { background-color: var(--dark-bg); color: var(--bg-color); padding: 12px 20px; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; display: flex; gap: 20px; justify-content: center; overflow: hidden; white-space: nowrap; }
+
+        /* --- ВЫБОР РЕДАКЦИИ --- */
+        .editor-choice { padding: 60px 20px; }
+        .section-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 40px; }
+        .section-title { font-family: var(--font-serif); font-size: 42px; font-weight: 400; }
+        .section-note { font-size: 12px; text-transform: uppercase; }
+        .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+        .card { border: 1px solid var(--border-color); display: flex; flex-direction: column; background-color: var(--bg-color); transition: transform 0.2s, box-shadow 0.2s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 5px 5px 0 rgba(0,0,0,0.1); }
+        .card-image { height: 250px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; border-bottom: 1px solid var(--border-color); }
+        .card-image.red { background-color: #a33327; color: #fff; }
+        .card-image.beige { background-color: #dcd8c5; color: var(--text-main); }
+        .card-image.green { background-color: #3b5e49; color: #fff; }
+        .card-domain { font-family: monospace; font-size: 11px; border-bottom: 1px solid currentColor; padding-bottom: 5px; margin-bottom: 20px; width: fit-content; }
+        .card-cover-title { font-family: var(--font-serif); font-size: 36px; line-height: 1.1; margin-bottom: 10px; }
+        .card-image.red .card-cover-title { font-family: var(--font-sans); font-weight: 700; letter-spacing: -1px; }
+        .card-cover-sub { font-family: var(--font-serif); font-style: italic; font-size: 18px; }
+        .card-bottom-text { font-size: 11px; text-transform: uppercase; margin-top: 20px; }
+        .card-info { padding: 25px; display: flex; flex-direction: column; flex-grow: 1; }
+        .card-meta { color: var(--accent-red); font-size: 11px; text-transform: uppercase; margin-bottom: 15px; }
+        .card-title { font-family: var(--font-serif); font-size: 28px; margin-bottom: 15px; font-weight: 400; }
+        .card-desc { font-size: 15px; margin-bottom: 30px; flex-grow: 1; }
+        .card-link { font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 5px; }
+
+        /* --- МАНИФЕСТ --- */
+        .manifesto { background-color: var(--accent-green); padding: 60px 20px; display: grid; grid-template-columns: 1fr 2fr; gap: 40px; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); }
+        .manifesto-meta { font-size: 11px; text-transform: uppercase; display: flex; flex-direction: column; justify-content: space-between; }
+        .manifesto-title { font-family: var(--font-serif); font-size: 48px; line-height: 1.1; margin-bottom: 20px; font-weight: 400; }
+        .manifesto-text { font-size: 18px; font-family: var(--font-serif); max-width: 80%; }
+
+        /* --- АРХИВ --- */
+        .archive { padding: 60px 20px; }
+        .archive-list { list-style: none; margin-top: 40px; border-top: 1px solid var(--border-color); }
+        .archive-item { display: grid; grid-template-columns: 50px 1.5fr 2fr 1fr; align-items: center; padding: 30px 0; border-bottom: 1px solid var(--border-color); transition: background-color 0.2s; }
+        .archive-item:hover { background-color: rgba(0,0,0,0.03); }
+        .archive-num { font-size: 14px; color: var(--accent-red); }
+        .archive-site-name { font-family: var(--font-serif); font-size: 28px; }
+        .archive-desc { font-size: 15px; }
+        .archive-link { text-align: right; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+
+        /* --- СТРАНИЦА ВЫПУСКА --- */
+        .issue-header { padding: 60px 20px 30px; border-bottom: 1px solid var(--border-color); }
+        .issue-top-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; margin-bottom: 40px; }
+        .issue-main-title { font-family: var(--font-serif); font-size: 72px; line-height: 1.05; font-weight: 400; }
+        .issue-intro { font-family: var(--font-serif); font-size: 22px; line-height: 1.3; padding-top: 15px; }
+        .issue-meta { display: flex; justify-content: space-between; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); border-top: 1px solid var(--border-color); padding-top: 15px; }
+
+        .main-feature { padding: 40px 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 50px; border-bottom: 1px solid var(--border-color); }
+        .feature-label { font-size: 12px; text-transform: uppercase; color: var(--accent-red); margin-bottom: 20px; letter-spacing: 1px; }
+        .feature-graphic { border: 1px solid var(--border-color); background-color: #fff; display: flex; flex-direction: column; }
+        .feature-graphic-header { border-bottom: 1px solid var(--border-color); padding: 10px 15px; font-family: monospace; font-size: 12px; }
+        .feature-graphic-content { background-color: #a33327; color: #fff; padding: 40px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; min-height: 400px; }
+        .feature-graphic-title { font-family: var(--font-sans); font-size: 64px; font-weight: 700; line-height: 1; letter-spacing: -1px; text-transform: uppercase; margin-bottom: 40px; }
+        .feature-graphic-sub { border-top: 1px solid rgba(255,255,255,0.3); padding-top: 20px; font-size: 18px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+        .feature-graphic-footer { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.7); }
+        .feature-text h2 { font-family: var(--font-serif); font-size: 56px; font-weight: 400; line-height: 1.1; margin-bottom: 10px; }
+        .feature-text .subtitle { font-family: var(--font-serif); font-style: italic; font-size: 26px; color: var(--accent-red); margin-bottom: 30px; line-height: 1.3; }
+        .feature-text p { font-size: 16px; margin-bottom: 20px; max-width: 90%; }
+        .feature-text .btn-primary { margin-top: 20px; }
+
+        .more-features { padding: 60px 20px; }
+        .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        .more-card { border: 1px solid var(--border-color); display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s; }
+        .more-card:hover { transform: translateY(-5px); box-shadow: 5px 5px 0 rgba(0,0,0,0.1); }
+        .more-card-visual { height: 250px; padding: 30px; display: flex; flex-direction: column; justify-content: space-between; border-bottom: 1px solid var(--border-color); }
+        .more-card-visual.beige { background-color: #dcd8c5; color: var(--text-main); }
+        .more-card-visual.green { background-color: #3b5e49; color: #fff; }
+        .more-card-domain { font-family: monospace; font-size: 12px; border-bottom: 1px solid currentColor; width: fit-content; padding-bottom: 5px; }
+        .more-card-title-visual { font-family: var(--font-serif); font-size: 48px; }
+        .more-card-info { padding: 30px; flex-grow: 1; display: flex; flex-direction: column; }
+        .more-card-label { font-size: 11px; text-transform: uppercase; color: var(--accent-red); margin-bottom: 15px; letter-spacing: 1px; }
+        .more-card-title { font-family: var(--font-serif); font-size: 32px; font-weight: 400; margin-bottom: 15px; }
+        .more-card-desc { font-size: 15px; margin-bottom: 25px; flex-grow: 1; }
+        .more-card-prompt { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; font-style: italic; }
+        .more-card-link { font-size: 13px; text-transform: uppercase; color: var(--accent-red); font-weight: 600; letter-spacing: 0.5px; }
+
+        .cta-block { background-color: var(--accent-green); padding: 60px 20px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); }
+        .cta-block h3 { font-family: var(--font-serif); font-size: 42px; font-weight: 400; line-height: 1.1; }
+        .cta-block .cta-text { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; display: block; }
+        .cta-right { text-align: right; }
+        .cta-right a { font-family: var(--font-serif); font-size: 24px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px; transition: opacity 0.2s; }
+        .cta-right a:hover { opacity: 0.7; }
+
+        /* --- ФУТЕР --- */
+        footer { background-color: var(--dark-bg); color: var(--bg-color); padding: 40px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; text-transform: uppercase; color: #888; }
+        .footer-content { display: flex; justify-content: space-between; width: 100%; align-items: center; }
+        .footer-logo { font-family: var(--font-serif); font-size: 30px; font-weight: 700; color: var(--bg-color); margin-bottom: 5px; }
+        .footer-slogan { font-size: 12px; text-transform: none; }
+        .btn-up { border: 1px solid #444; padding: 10px 20px; font-size: 12px; text-transform: uppercase; color: var(--bg-color); background: transparent; cursor: pointer; transition: background 0.2s; }
+        .btn-up:hover { background: #333; }
+
+        /* --- АДАПТИВНОСТЬ --- */
+        @media (max-width: 992px) {
+            .hero, .issue-top-grid, .main-feature { grid-template-columns: 1fr; gap: 20px; }
+            .issue-main-title { font-size: 50px; }
+            .cards-grid { grid-template-columns: 1fr 1fr; }
+            .manifesto { grid-template-columns: 1fr; }
+            .archive-item { grid-template-columns: 40px 1fr; row-gap: 10px; }
+            .archive-desc { grid-column: 2; }
+            .archive-link { grid-column: 2; text-align: left; margin-top: 10px; }
+            .more-grid { grid-template-columns: 1fr; }
+            .cta-block { flex-direction: column; align-items: flex-start; gap: 30px; }
+            .cta-right { text-align: left; }
+        }
+        @media (max-width: 768px) {
+            .top-bar { display: none; }
+            .header-top { flex-direction: column; gap: 20px; }
+            .logo { font-size: 50px; }
+            .nav-links { display: none; }
+            .hero-title { font-size: 42px; }
+            .cards-grid { grid-template-columns: 1fr; }
+            .footer-content { flex-direction: column; align-items: flex-start; gap: 20px; }
+            .feature-graphic-title { font-size: 40px; }
+            .feature-text h2 { font-size: 36px; }
+            .cta-block h3 { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <span>Независимый интернет-журнал / Основан в 2026</span>
+        <span>Выходим, когда есть что показать</span>
+    </div>
+
+    <!-- ШАПКА -->
+    <header>
+        <div class="header-top">
+            <div class="logo" onclick="switchPage('home')">ВЕБ-ОБЗОР</div>
+            <div class="logo-box">
+                ХОРОШИЕ ССЫЛКИ.<br>РУЧНАЯ РАБОТА.
+            </div>
+        </div>
+        <nav>
+            <div class="nav-links">
+                <a id="nav-home" class="active-nav" onclick="switchPage('home')">Главная</a>
+                <a id="nav-issue" onclick="switchPage('issue')">Свежий выпуск</a>
+                <a onclick="switchPage('home', '#archive')">Архив</a>
+                <a onclick="switchPage('home', '#manifesto')">О проекте</a>
+            </div>
+            <div class="issue-info">
+                № 08 / Ноябрь 2026
+            </div>
+        </nav>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- СТРАНИЦА 1: ГЛАВНАЯ -->
+    <!-- ========================================== -->
+    <main id="page-home" class="page-section active">
+        <section class="hero">
+            <div class="hero-text">
+                <div class="issue-label">Выпуск № 08 / Выбор редакции</div>
+                <h1 class="hero-title">Интернет,<br>в котором<br>хочется остаться.</h1>
+                <p class="hero-subtitle">Три сайта, которые напоминают: сеть — это не только бесконечная лента. Это ещё и любопытство.</p>
+                <button onclick="switchPage('issue')" class="btn-primary">Читать выпуск &rarr;</button>
+            </div>
+            <div class="hero-graphic">
+                <div class="graphic-header">[-] web-obzor / issue_008.html</div>
+                <div class="graphic-content">
+                    <div class="graphic-sub">Меньше шума. Больше открытий.</div>
+                    <div class="graphic-title">small web,<br>big ideas.</div>
+                    <div class="graphic-footer">
+                        <span>01—03</span>
+                        <span>Ручной отбор</span>
+                        <span>&#8599;</span>
+                    </div>
+                </div>
+                <div class="graphic-caption">Рис. 08 — Навстречу маленькому интернету</div>
+            </div>
+        </section>
+
+        <div class="ticker">
+            <span>Хороший сайт — это маленькое приключение</span> /
+            <span>Ручной отбор</span> /
+            <span>Никаких алгоритмов</span>
+        </div>
+
+        <section class="editor-choice">
+            <div class="section-header">
+                <h2 class="section-title">Выбор редакции</h2>
+                <span class="section-note">Три вкладки, которые стоит открыть</span>
+            </div>
+            <div class="cards-grid">
+                <a href="https://solar.lowtechmagazine.com/" target="_blank" rel="noopener noreferrer" class="card">
+                    <div class="card-image red">
+                        <div class="card-domain">solar.lowtechmagazine.com</div>
+                        <div>
+                            <div class="card-cover-title">LOW &larr; TECH</div>
+                            <div class="card-cover-sub">HIGH IDEAS.</div>
+                        </div>
+                        <div class="card-bottom-text">A website powered by the sun</div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-meta">01 / Экология веба</div>
+                        <h3 class="card-title">Low-tech Magazine</h3>
+                        <p class="card-desc">Журнал на солнечной энергии. Меньше ресурсов — больше смысла.</p>
+                        <div class="card-link">Перейти на сайт &#8599;</div>
+                    </div>
+                </a>
+                <a href="https://www.are.na/" target="_blank" rel="noopener noreferrer" class="card">
+                    <div class="card-image beige">
+                        <div class="card-domain">are.na</div>
+                        <div>
+                            <div class="card-cover-title">Are.na</div>
+                        </div>
+                        <div class="card-bottom-text">Собирать. Соединять. Думать.</div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-meta">02 / Коллекции</div>
+                        <h3 class="card-title">Are.na</h3>
+                        <p class="card-desc">Место для идей и неожиданных связей. Без лайков и лишнего шума.</p>
+                        <div class="card-link">Перейти на сайт &#8599;</div>
+                    </div>
+                </a>
+                <a href="https://radio.garden/" target="_blank" rel="noopener noreferrer" class="card">
+                    <div class="card-image green">
+                        <div class="card-domain">radio.garden</div>
+                        <div>
+                            <div class="card-cover-title">Весь мир<br>на одной волне.</div>
+                        </div>
+                        <div class="card-bottom-text">LIVE / ROTATE THE WORLD</div>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-meta">03 / Звук</div>
+                        <h3 class="card-title">Radio Garden</h3>
+                        <p class="card-desc">Путешествие по радиостанциям мира: от Рейкьявика до Киото.</p>
+                        <div class="card-link">Перейти на сайт &#8599;</div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="manifesto" id="manifesto">
+            <div class="manifesto-meta">
+                <span>Манифест редакции / 001</span>
+                <span>Сохраняйте ссылки, а не скролл.</span>
+            </div>
+            <div>
+                <h2 class="manifesto-title">Не больше контента.<br>Больше любопытства.</h2>
+                <p class="manifesto-text">Мы ищем сайты с характером: личные, странные, полезные. Каждый адрес проверяем сами. Никаких рейтингов — только то, чем хочется поделиться.</p>
+            </div>
+        </section>
+
+        <section class="archive" id="archive">
+            <div class="section-header">
+                <h2 class="section-title">Архив находок</h2>
+                <span class="section-note">Ещё несколько поводов задержаться в сети</span>
+            </div>
+            <ul class="archive-list">
+                <li class="archive-item">
+                    <div class="archive-num">04</div>
+                    <div class="archive-site-name">Internet Archive</div>
+                    <div class="archive-desc">Цифровая машина времени</div>
+                    <a href="https://archive.org/" target="_blank" rel="noopener noreferrer" class="archive-link">Открыть сайт &#8599;</a>
+                </li>
+                <li class="archive-item">
+                    <div class="archive-num">05</div>
+                    <div class="archive-site-name">Neocities</div>
+                    <div class="archive-desc">Личный веб всё ещё жив</div>
+                    <a href="https://neocities.org/" target="_blank" rel="noopener noreferrer" class="archive-link">Открыть сайт &#8599;</a>
+                </li>
+                <li class="archive-item">
+                    <div class="archive-num">06</div>
+                    <div class="archive-site-name">The Useless Web</div>
+                    <div class="archive-desc">Полезно быть бесполезным</div>
+                    <a href="https://theuselessweb.com/" target="_blank" rel="noopener noreferrer" class="archive-link">Открыть сайт &#8599;</a>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- СТРАНИЦА 2: СВЕЖИЙ ВЫПУСК -->
+    <!-- ========================================== -->
+    <main id="page-issue" class="page-section">
+        <section class="issue-header">
+            <div class="issue-top-grid">
+                <h1 class="issue-main-title">Маленький<br>интернет —<br>большие открытия.</h1>
+                <p class="issue-intro">Места, где можно замедлиться, собрать мысли и снова удивиться тому, на что способен веб.</p>
+            </div>
+            <div class="issue-meta">
+                <span>27 Ноября 2026 &nbsp;&nbsp;/&nbsp;&nbsp; 6 мин чтения</span>
+                <span>3 Сайта &nbsp;•&nbsp; Никаких алгоритмов</span>
+            </div>
+        </section>
+
+        <section class="main-feature">
+            <div>
+                <div class="feature-label">01 / Главное открытие</div>
+                <div class="feature-graphic">
+                    <div class="feature-graphic-header">solar.lowtechmagazine.com</div>
+                    <div class="feature-graphic-content">
+                        <div>
+                            <div class="feature-graphic-title">LOW &larr; TECH<br>MAGAZINE</div>
+                            <div class="feature-graphic-sub">Потреблять меньше.<br>Думать больше.</div>
+                        </div>
+                        <div class="feature-graphic-footer">Powered by the sun / Since 2018</div>
+                    </div>
+                </div>
+            </div>
+            <div class="feature-text">
+                <h2>Low-tech<br>Magazine</h2>
+                <div class="subtitle">Сайт, который живёт<br>по солнечным часам.</div>
+                <p>Этот журнал работает на сервере с солнечной батареей. Дизайнинг изображений и простая верстка помогают тратить меньше энергии.</p>
+                <p>Зачем зайти: посмотреть, как ограничения превращаются в выразительный дизайн. И задуматься о цене каждой открытой вкладки.</p>
+                <a href="https://solar.lowtechmagazine.com/" target="_blank" rel="noopener noreferrer" class="btn-primary">Открыть сайт &nearr;</a>
+            </div>
+        </section>
+
+        <section class="more-features">
+            <h2 class="section-title">Продолжить исследование</h2>
+            <div class="more-grid">
+                <a href="https://www.are.na/" target="_blank" rel="noopener noreferrer" class="more-card">
+                    <div class="more-card-visual beige">
+                        <div class="more-card-domain">are.na</div>
+                        <div class="more-card-title-visual">Are.na</div>
+                    </div>
+                    <div class="more-card-info">
+                        <div class="more-card-label">02 / Коллекции</div>
+                        <h3 class="more-card-title">Место, где идеи находят друг друга.</h3>
+                        <p class="more-card-desc">Собирайте изображения, тексты и ссылки в каналы. Здесь ценят контекст, а не охваты: хороший способ начать собственный цифровой архив.</p>
+                        <div class="more-card-prompt">Попробуйте: создать канал для следующего проекта.</div>
+                        <div class="more-card-link">Открыть Are.na &nearr;</div>
+                    </div>
+                </a>
+                <a href="https://radio.garden/" target="_blank" rel="noopener noreferrer" class="more-card">
+                    <div class="more-card-visual green">
+                        <div class="more-card-domain">radio.garden</div>
+                        <div class="more-card-title-visual" style="font-style: italic;">Radio Garden</div>
+                    </div>
+                    <div class="more-card-info">
+                        <div class="more-card-label">03 / Радио без границ</div>
+                        <h3 class="more-card-title">Поверните мир. Найдите свою волну.</h3>
+                        <p class="more-card-desc">Вращайте глобус и слушайте локальные радиостанции. Несколько щелчков вместо привычного плейлиста звучат чей-то далёкий город.</p>
+                        <div class="more-card-prompt">Попробуйте: найти станцию в незнакомом городе.</div>
+                        <div class="more-card-link">Открыть Radio Garden &nearr;</div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="cta-block">
+            <div>
+                <span class="cta-text">Конец выпуска, но не маршрута</span>
+                <h3>Хорошие ссылки<br>заслуживают закладки.</h3>
+            </div>
+            <div class="cta-right">
+                <span class="cta-text">Другие адреса ждут в</span><br>
+                <a onclick="switchPage('home', '#archive')">архиве находок &rarr;</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- ПОДВАЛ -->
+    <footer>
+        <div class="footer-content">
+            <div>
+                <div class="footer-logo">ВЕБ-ОБЗОР</div>
+                <div class="footer-slogan">Маленькая газета о большом интернете.</div>
+            </div>
+            <button class="btn-up" onclick="scrollToTop()">Наверх &uarr;</button>
+        </div>
+    </footer>
+
+    <!-- СКРИПТ ЛОГИКИ -->
+    <script>
+        // Функция переключения страниц
+        function switchPage(pageId, hash = '') {
+            // Скрываем все страницы
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Показываем нужную
+            document.getElementById('page-' + pageId).classList.add('active');
+
+            // Обновляем активную ссылку в меню
+            document.getElementById('nav-home').classList.remove('active-nav');
+            document.getElementById('nav-issue').classList.remove('active-nav');
+
+            if (pageId === 'home') {
+                document.getElementById('nav-home').classList.add('active-nav');
+            } else {
+                document.getElementById('nav-issue').classList.add('active-nav');
+            }
+
+            // Скролл к якорю или наверх
+            if (hash) {
+                setTimeout(() => {
+                    const el = document.querySelector(hash);
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }, 50);
+            } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Функция подъема наверх
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+    </script>
+</body>
+</html>
